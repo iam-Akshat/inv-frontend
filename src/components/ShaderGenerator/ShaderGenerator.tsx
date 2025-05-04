@@ -1,11 +1,9 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
-import { Canvas } from '@react-three/fiber';
-import { DynamicShaderMesh } from '@/components/DynamicShaderMesh';
-import PromptForm from '@/components/PromptForm';
-import ShaderCode from './ShaderCode';
-import ShaderPreview from './ShaderPreview';
+import { motion } from 'framer-motion';
+
+import PromptForm from '@/components/ShaderGenerator/PromptForm';
+import ShaderCode from '@/components/ShaderGenerator/ShaderCode';
+import ShaderPreview from '@/components/ShaderGenerator/ShaderPreview';
 
 export default function ShaderGenerator() {
   const [isLoading, setIsLoading] = useState(false);

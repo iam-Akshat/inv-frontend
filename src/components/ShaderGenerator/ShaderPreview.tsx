@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { Canvas } from '@react-three/fiber';
-import { DynamicShaderMesh } from '@/components/DynamicShaderMesh';
+import { DynamicShaderMesh } from '@/components/ShaderGenerator/DynamicShaderMesh';
 
 interface ShaderPreviewProps {
   vertex: string | null;
