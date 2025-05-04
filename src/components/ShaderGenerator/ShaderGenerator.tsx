@@ -53,6 +53,8 @@ export default function ShaderGenerator() {
   };
 
   return (
+    <>
+    <div className='text-center text-xl text-white/50 font-bold'>You can zoom in and move the canvas</div>
     <div className="grid lg:grid-cols-5 gap-8 items-start">
       <motion.div 
         initial={{ opacity: 0, x: -20 }}
@@ -76,5 +78,6 @@ export default function ShaderGenerator() {
         onShaderError={onShaderError}
       />
     </div>
+    </>
   );
 } 

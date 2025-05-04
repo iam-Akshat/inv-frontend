@@ -66,6 +66,8 @@ export function DynamicShaderMesh({
     // Ref to access the material directly
     const materialRef = useRef<THREE.ShaderMaterial | null>(null);
     const [shaderError, setShaderError] = useState<string | null>(null);
+    // Flag to prevent infinite recursion
+    const processingErrorRef = useRef(false);
   
     // Memoize the shader material arguments to prevent unnecessary recreation
     const shaderArgs = useMemo(() => ({
@@ -76,6 +78,9 @@ export function DynamicShaderMesh({
 
     // Test shader compilation
     useEffect(() => {
+      // Reset error state when inputs change
+      setShaderError(null);
+      
       try {
         // Create a temporary shader material to test compilation
         const testMaterial = new THREE.ShaderMaterial({
@@ -92,16 +97,61 @@ export function DynamicShaderMesh({
         scene.add(mesh);
         renderer.compile(scene, camera);
         
-        // If we get here, compilation succeeded
-        setShaderError(null);
         renderer.dispose();
       } catch (error) {
-        console.error('Shader compilation error:', error);
-        setShaderError(error instanceof Error ? error.message : 'Unknown shader error');
-        onShaderError?.(error instanceof Error ? error.message : 'Unknown shader error');
+        const errorMessage = error instanceof Error ? error.message : 'Unknown shader error';
+        setShaderError(errorMessage);
+        onShaderError?.(errorMessage);
       }
-    }, [vertexShader, fragmentShader]);
+    }, [vertexShader, fragmentShader, uniforms, onShaderError]);
   
+    // Setup error handler for runtime shader errors
+    useEffect(() => {
+      // Save original console.error
+      const originalConsoleError = console.error;
+      
+      // Create a handler for WebGL shader errors
+      const errorHandler = (...args: any[]) => {
+        // Check the flag - if we're already processing an error, just pass through to original
+        if (processingErrorRef.current) {
+          originalConsoleError.apply(console, args);
+          return;
+        }
+        
+        // Set the flag to prevent recursion
+        processingErrorRef.current = true;
+        
+        try {
+          const errorMessage = args.join(' ');
+          
+          // Very specific check for shader error messages
+          if (typeof errorMessage === 'string' && 
+              (errorMessage.includes('THREE.WebGLProgram: Shader Error') || 
+              errorMessage.includes('VALIDATE_STATUS false'))) {
+            
+            // If we don't already have an error or this is a new error
+            if (!shaderError || !errorMessage.includes(shaderError)) {
+              setShaderError(errorMessage);
+              onShaderError?.(errorMessage);
+            }
+          }
+        } finally {
+          // Always ensure we pass through to the original console.error
+          originalConsoleError.apply(console, args);
+          // Reset the flag
+          processingErrorRef.current = false;
+        }
+      };
+      
+      // Override console.error
+      console.error = errorHandler;
+      
+      // Clean up when component unmounts
+      return () => {
+        console.error = originalConsoleError;
+      };
+    }, [onShaderError, shaderError]);
+
     // Use useFrame to update uniforms (e.g., time for animation)
     useFrame(({ clock }) => {
       if (!shaderError && materialRef.current?.uniforms) {
