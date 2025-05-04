@@ -5,8 +5,13 @@ import * as THREE from "three";
 // Default shaders if none are provided or fetch fails
 const defaultVertexShader = `
   varying vec2 vUv;
+  varying vec3 vNormal;
+  varying vec3 vPosition;
+
   void main() {
     vUv = uv;
+    vNormal = normalize(normalMatrix * normal);
+    vPosition = (modelViewMatrix * vec4(position, 1.0)).xyz;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
@@ -14,9 +19,26 @@ const defaultVertexShader = `
 const defaultFragmentShader = `
   uniform float u_time;
   varying vec2 vUv;
+  varying vec3 vNormal;
+  varying vec3 vPosition;
+
   void main() {
-    // Simple pulsing color effect using defaults
-    gl_FragColor = vec4(vUv.x, abs(cos(u_time)), vUv.y, 1.0);
+    // Add basic lighting
+    vec3 lightPos = vec3(2.0 * cos(u_time), 2.0, 2.0 * sin(u_time));
+    vec3 lightDir = normalize(lightPos - vPosition);
+    
+    // Calculate diffuse lighting
+    float diff = max(dot(vNormal, lightDir), 0.0);
+    vec3 diffuse = vec3(0.7, 0.8, 1.0) * diff;
+    
+    // Add ambient light
+    vec3 ambient = vec3(0.3);
+    
+    // Combine lighting with a base color that changes over time
+    vec3 color = vec3(vUv.x, abs(cos(u_time)), vUv.y);
+    vec3 finalColor = color * (ambient + diffuse);
+    
+    gl_FragColor = vec4(finalColor, 1.0);
   }
 `;
 

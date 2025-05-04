@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { Canvas } from '@react-three/fiber';
+import { OrbitControls } from '@react-three/drei';
 import { DynamicShaderMesh } from '@/components/ShaderGenerator/DynamicShaderMesh';
 
 interface ShaderPreviewProps {
@@ -28,12 +29,13 @@ export default function ShaderPreview({ vertex, fragment, isLoading, onShaderErr
             transition={{ duration: 0.5 }}
             className="absolute inset-0"
           >
-            <Canvas orthographic camera={{ position: [0, 0, 1], zoom: 400 }}>
+            <Canvas camera={{ position: [1, 1, 1], zoom: 1 }}>
               <DynamicShaderMesh 
                 vertexShader={vertex} 
                 fragmentShader={fragment} 
                 onShaderError={onShaderError}
               />
+              <OrbitControls enableZoom={true} />
             </Canvas>
           </motion.div>
         ) : (
