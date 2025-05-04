@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import init, { calculate } from '../wasm/wasm';
 
 export default function Calculator() {
@@ -7,17 +7,26 @@ export default function Calculator() {
   const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    init()
-      .then(() => console.log('WASM initialized'))
-      .catch(err => console.error('Failed to initialize WASM:', err));
-  }, []);
+  const [wasmInitialized, setWasmInitialized] = useState(false);
 
   const handleCalculate = async () => {
     try {
       setIsLoading(true);
       setError(null);
+
+      // Initialize WASM if not already done
+      if (!wasmInitialized) {
+        try {
+          await init();
+          setWasmInitialized(true);
+          console.log('WASM initialized');
+        } catch (initErr) {
+          setError('Failed to initialize WASM calculator');
+          setIsLoading(false);
+          return;
+        }
+      }
+
       const calculationResult = await calculate(expression);
       setResult(calculationResult.toString());
     } catch (err) {
