@@ -10,8 +10,8 @@ import PageLayout from '@/components/PageLayout';
 
 const TABS = [
   {
-    id: 'hello',
-    label: 'Hello World',
+    id: 'calculator',
+    label: 'Calculator',
     content: <Calculator />
   },
   {
